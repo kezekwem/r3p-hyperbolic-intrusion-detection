@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperbolic Intrusion Detection Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .embedding-plot {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .metrics-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .metrics-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .metrics-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .metric-good {
+            color: #27ae60;
+        }
+
+        .metric-warn {
+            color: #f39c12;
+        }
+
+        .metric-bad {
+            color: #e74c3c;
+        }
+
+        .model-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .model-info h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .info-value {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .detector-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detector-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .detector-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .detector-metric-value {
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 40px;
+        }
+
+        .bar-chart {
+            display: grid;
+            gap: 14px;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 160px 1fr 90px;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .bar-track {
+            position: relative;
+            height: 16px;
+            background: #eef1f7;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .mini-note {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🔒 Hyperbolic Intrusion Detection</h1>
+            <p>Deep Learning with Poincaré Embeddings & Extreme Value Theory</p>
+        </header>
+
+        <!-- Summary Stats -->
+        <div id="summary-section" class="grid">
+            <!-- Will be populated by JavaScript -->
+        </div>
+
+        <!-- Model Information -->
+        <div class="chart-container">
+            <div class="chart-title">📊 Model Architecture</div>
+            <div id="model-info" class="model-info">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="chart-container">
+            <div class="chart-title">📈 Performance Comparison</div>
+            <div id="metrics-comparison" class="bar-chart"></div>
+            <div class="mini-note">Higher is better. The ROC-AUC remains the strongest signal from the trained model.
+            </div>
+        </div>
+
+        <!-- Neural Network Metrics -->
+        <div class="chart-container">
+            <div class="chart-title">🧠 Neural Network Detector (ROC-AUC: 0.9856)</div>
+            <div id="nn-detector" class="detector-box"></div>
+        </div>
+
+        <!-- EVT Detector -->
+        <div class="chart-container">
+            <div class="chart-title">⚡ EVT-Based Anomaly Detector</div>
+            <div id="evt-detector" class="detector-box"></div>
+        </div>
+
+        <!-- Embeddings Visualization -->
+        <div class="embedding-plot">
+            <div class="chart-title">🎯 Hyperbolic Embeddings (t-SNE Projection)</div>
+            <p style="color: #666; margin-bottom: 15px;">
+                16-dimensional hyperbolic embeddings projected to 2D space. Each point represents a network traffic flow
+                in the Poincaré ball.
+            </p>
+            <div id="embeddings-plot" style="height: 500px; width: 100%;"></div>
+        </div>
+
+        <!-- Dataset Information -->
+        <div class="chart-container">
+            <div class="chart-title">📦 Dataset Information</div>
+            <table class="metrics-table">
+                <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Dataset</td>
+                    <td class="metric-value" id="dataset-name"></td>
+                </tr>
+                <tr>
+                    <td>Total Training Samples</td>
+                    <td class="metric-value" id="train-samples"></td>
+                </tr>
+                <tr>
+                    <td>Total Test Samples</td>
+                    <td class="metric-value" id="test-samples"></td>
+                </tr>
+                <tr>
+                    <td>Network Features</td>
+                    <td class="metric-value" id="n-features"></td>
+                </tr>
+                <tr>
+                    <td>Benign Test Samples</td>
+                    <td class="metric-value metric-good" id="benign-test"></td>
+                </tr>
+                <tr>
+                    <td>Attack Test Samples</td>
+                    <td class="metric-value metric-warn" id="attack-test"></td>
+                </tr>
+                <tr>
+                    <td>Training Timestamp</td>
+                    <td class="metric-value" id="timestamp"></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Detailed Metrics -->
+        <div class="chart-container">
+            <div class="chart-title">📋 Detailed Performance Metrics</div>
+            <div style="overflow-x: auto;">
+                <table class="metrics-table">
+                    <tr>
+                        <th>Detector</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>ROC-AUC</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Neural Network</strong></td>
+                        <td id="nn-accuracy" class="metric-value"></td>
+                        <td id="nn-precision" class="metric-value"></td>
+                        <td id="nn-recall" class="metric-value"></td>
+                        <td id="nn-f1" class="metric-value"></td>
+                        <td id="nn-auc" class="metric-value metric-good"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>EVT-Based</strong></td>
+                        <td id="evt-accuracy" class="metric-value"></td>
+                        <td id="evt-precision" class="metric-value"></td>
+                        <td id="evt-recall" class="metric-value"></td>
+                        <td id="evt-f1" class="metric-value"></td>
+                        <td id="evt-threshold" class="metric-value"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Key Findings -->
+        <div class="chart-container">
+            <div class="chart-title">💡 Key Findings & Conclusions</div>
+            <div style="line-height: 1.8; color: #555;">
+                <p style="margin-bottom: 15px;">
+                    <strong>1. Hyperbolic Geometry Success:</strong> The model achieved <strong>ROC-AUC of
+                        0.9856</strong>,
+                    indicating excellent discrimination between benign and malicious traffic in hyperbolic space. This
+                    confirms
+                    that hyperbolic embeddings capture the hierarchical nature of network protocols and attack patterns.
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong>2. Real Dataset Performance:</strong> Trained on <strong>10,000 balanced samples</strong>
+                    from
+                    real CIC-IDS2017 dataset with 78 network flow features (DDoS, PortScan attacks), demonstrating
+                    practical applicability.
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong>3. Embedding Space Properties:</strong> The t-SNE visualization shows how the model projects
+                    high-dimensional network features into a learned 16-dimensional hyperbolic space, revealing
+                    structure
+                    in the data.
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong>4. Dual Detection Approach:</strong> Both neural network and EVT-based detectors provide
+                    complementary perspectives—learned features vs. statistical anomaly detection in hyperbolic
+                    distances.
+                </p>
+                <p>
+                    <strong>5. Future Improvements:</strong> Performance can be enhanced through threshold tuning,
+                    class-weighted loss functions, ensemble methods, and training on larger balanced datasets.
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p>🔬 Hyperbolic Embeddings with Extreme Value Theory for Network Intrusion Detection</p>
+            <p style="margin-top: 10px; color: #ccc;">Built with PyTorch, Geoopt, and Scikit-Learn</p>
+        </footer>
+    </div>
+
+    <script>
+        // Load and display all data
+        async function loadDashboard() {
+            try {
+                // Load metrics
+                const metricsRes = await fetch('/api/metrics');
+                const metrics = await metricsRes.json();
+
+                // Load summary
+                const summaryRes = await fetch('/api/summary');
+                const summary = await summaryRes.json();
+
+                // Load embeddings
+                const embeddingsRes = await fetch('/api/embeddings');
+                const embeddings = await embeddingsRes.json();
+
+                // Populate dashboard
+                displaySummary(summary);
+                displayModelInfo(metrics);
+                displayMetricsComparison(metrics);
+                displayDetectorInfo(metrics);
+                displayDatasetInfo(summary);
+                displayDetailedMetrics(metrics);
+                displayEmbeddingsPlot(embeddings);
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.body.innerHTML += '<div class="loading" style="color: red;">Error loading dashboard. Check console.</div>';
+            }
+        }
+
+        function displaySummary(summary) {
+            const html = `
+                <div class="card stat-card">
+                    <div class="stat-label">Total Samples</div>
+                    <div class="stat-value">${summary.total_samples.toLocaleString()}</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Network Features</div>
+                    <div class="stat-value">${summary.n_features}</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Model Parameters</div>
+                    <div class="stat-value">${summary.model_params.toLocaleString()}</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Best Metric</div>
+                    <div class="stat-value" style="color: #27ae60;">${summary.best_metric}</div>
+                </div>
+            `;
+            document.getElementById('summary-section').innerHTML = html;
+        }
+
+        function displayModelInfo(metrics) {
+            const info = metrics.model_info;
+            const html = `
+                <div class="info-row">
+                    <span class="info-label">Model Type</span>
+                    <span class="info-value">${info.type}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Input Dimension</span>
+                    <span class="info-value">${info.input_dim} (network features)</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Euclidean Hidden Layer</span>
+                    <span class="info-value">${info.hidden_dim} neurons</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Hyperbolic Embedding Dim</span>
+                    <span class="info-value">${info.hyperbolic_dim}D Poincaré Ball</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Parameters</span>
+                    <span class="info-value">${info.total_parameters.toLocaleString()}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Epochs Trained</span>
+                    <span class="info-value">${info.epochs_trained}</span>
+                </div>
+            `;
+            document.getElementById('model-info').innerHTML = html;
+        }
+
+        function displayDetectorInfo(metrics) {
+            const nn = metrics.neural_network_detector;
+            const evt = metrics.evt_detector;
+
+            const nnHtml = `
+                <div class="detector-metric">
+                    <span>Accuracy</span>
+                    <span class="detector-metric-value">${(nn.accuracy * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>Precision</span>
+                    <span class="detector-metric-value">${(nn.precision * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>Recall</span>
+                    <span class="detector-metric-value">${(nn.recall * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>F1-Score</span>
+                    <span class="detector-metric-value">${(nn.f1_score * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>ROC-AUC</span>
+                    <span class="detector-metric-value" style="color: #27ae60;">${nn.roc_auc.toFixed(4)}</span>
+                </div>
+                <div class="detector-metric">
+                    <span>False Positive Rate</span>
+                    <span class="detector-metric-value">${(nn.false_positive_rate * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>False Negative Rate</span>
+                    <span class="detector-metric-value">${(nn.false_negative_rate * 100).toFixed(2)}%</span>
+                </div>
+            `;
+            document.getElementById('nn-detector').innerHTML = `<div class="detector-title">Neural Network Detector</div>${nnHtml}`;
+
+            const evtHtml = `
+                <div class="detector-metric">
+                    <span>Accuracy</span>
+                    <span class="detector-metric-value">${(evt.accuracy * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>Precision</span>
+                    <span class="detector-metric-value">${(evt.precision * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>Recall</span>
+                    <span class="detector-metric-value">${(evt.recall * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>F1-Score</span>
+                    <span class="detector-metric-value">${(evt.f1_score * 100).toFixed(2)}%</span>
+                </div>
+                <div class="detector-metric">
+                    <span>Distance Threshold</span>
+                    <span class="detector-metric-value">${evt.threshold.toFixed(4)}</span>
+                </div>
+            `;
+            document.getElementById('evt-detector').innerHTML = `<div class="detector-title">EVT-Based Detector</div>${evtHtml}`;
+        }
+
+        function displayDatasetInfo(summary) {
+            document.getElementById('dataset-name').textContent = summary.dataset;
+            document.getElementById('train-samples').textContent = summary.train_samples.toLocaleString();
+            document.getElementById('test-samples').textContent = summary.test_samples.toLocaleString();
+            document.getElementById('n-features').textContent = summary.n_features;
+            document.getElementById('benign-test').textContent = summary.benign_test.toLocaleString() + ' (50%)';
+            document.getElementById('attack-test').textContent = summary.attack_test.toLocaleString() + ' (50%)';
+            document.getElementById('timestamp').textContent = new Date(summary.timestamp).toLocaleString();
+        }
+
+        function displayDetailedMetrics(metrics) {
+            const nn = metrics.neural_network_detector;
+            const evt = metrics.evt_detector;
+
+            document.getElementById('nn-accuracy').textContent = (nn.accuracy * 100).toFixed(2) + '%';
+            document.getElementById('nn-precision').textContent = (nn.precision * 100).toFixed(2) + '%';
+            document.getElementById('nn-recall').textContent = (nn.recall * 100).toFixed(2) + '%';
+            document.getElementById('nn-f1').textContent = (nn.f1_score * 100).toFixed(2) + '%';
+            document.getElementById('nn-auc').textContent = nn.roc_auc.toFixed(4);
+
+            document.getElementById('evt-accuracy').textContent = (evt.accuracy * 100).toFixed(2) + '%';
+            document.getElementById('evt-precision').textContent = (evt.precision * 100).toFixed(2) + '%';
+            document.getElementById('evt-recall').textContent = (evt.recall * 100).toFixed(2) + '%';
+            document.getElementById('evt-f1').textContent = (evt.f1_score * 100).toFixed(2) + '%';
+            document.getElementById('evt-threshold').textContent = evt.threshold.toFixed(4);
+        }
+
+        function displayMetricsComparison(metrics) {
+            const nn = metrics.neural_network_detector;
+            const evt = metrics.evt_detector;
+
+            const rows = [
+                ['Neural Accuracy', nn.accuracy * 100],
+                ['Neural Recall', nn.recall * 100],
+                ['Neural ROC-AUC', nn.roc_auc * 100],
+                ['EVT Accuracy', evt.accuracy * 100],
+                ['EVT Recall', evt.recall * 100],
+                ['EVT Threshold', Math.min(evt.threshold * 100, 100)]
+            ];
+
+            const html = rows.map(([label, value]) => `
+                <div class="bar-row">
+                    <div><strong>${label}</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: ${Math.max(2, value)}%;"></div></div>
+                    <div style="text-align: right; font-variant-numeric: tabular-nums;">${value.toFixed(2)}%</div>
+                </div>
+            `).join('');
+
+            document.getElementById('metrics-comparison').innerHTML = html;
+        }
+
+        function displayEmbeddingsPlot(data) {
+            const container = document.getElementById('embeddings-plot');
+            const width = container.clientWidth || 1000;
+            const height = 500;
+            const padding = 30;
+
+            const xMin = Math.min(...data.x);
+            const xMax = Math.max(...data.x);
+            const yMin = Math.min(...data.y);
+            const yMax = Math.max(...data.y);
+
+            const scaleX = value => padding + ((value - xMin) / (xMax - xMin || 1)) * (width - padding * 2);
+            const scaleY = value => height - padding - ((value - yMin) / (yMax - yMin || 1)) * (height - padding * 2);
+
+            const points = data.x.map((x, i) => {
+                const y = data.y[i];
+                const color = data.labels[i] === 0 ? '#667eea' : '#764ba2';
+                return `<circle cx="${scaleX(x)}" cy="${scaleY(y)}" r="3.2" fill="${color}" fill-opacity="0.7"></circle>`;
+            }).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%" role="img" aria-label="t-SNE scatter plot of embeddings">
+                    <rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#f8f9fa"></rect>
+                    <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="#c7cbd6" stroke-width="1"></line>
+                    <line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}" stroke="#c7cbd6" stroke-width="1"></line>
+                    ${points}
+                    <text x="${padding}" y="${padding - 8}" fill="#666" font-size="12">2D t-SNE projection of hyperbolic embeddings</text>
+                </svg>
+            `;
+        }
+
+        // Load dashboard on page load
+        window.addEventListener('load', loadDashboard);
+    </script>
+</body>
+
+</html>

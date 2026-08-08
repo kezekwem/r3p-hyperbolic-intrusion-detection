@@ -1,0 +1,31 @@
+# R3P Spin-Off 4.8: Hyperbolic Embeddings + EVT for Network Intrusion Detection
+# Researcher: Vasu Solanki | PI: Kenechukwu Ezekwem, Ph.D. | Pod 4 (Extreme Value Theory in ML)
+#
+# Pinned to versions verified to work together (Python 3.12). geoopt 0.5.1 is
+# sensitive to the torch version, hence the pin.
+
+# --- Core scientific / ML stack (imported by src/) ---
+torch==2.12.0
+geoopt==0.5.1
+numpy==2.4.6
+pandas==2.3.3
+scikit-learn==1.8.0
+scipy==1.17.1          # scipy.stats.genpareto powers the GPD/POT EVT detector
+
+# --- Dashboard ---
+flask==3.1.3
+
+# --- Tests / dev ---
+pytest==9.0.3
+
+# --- Optional / future (not imported by the current pipeline) ---
+# Left here for the planned products (Streamlit/FastAPI front-ends, plots).
+# Uncomment as needed:
+# pyextremes==2.5.0     # alternative EVT library; the pipeline uses scipy directly
+# statsmodels==0.14.6
+# fastapi==0.136.3
+# uvicorn==0.48.0
+# streamlit==1.58.0
+# plotly==6.7.0
+# matplotlib==3.10.9
+# tqdm==4.67.3
